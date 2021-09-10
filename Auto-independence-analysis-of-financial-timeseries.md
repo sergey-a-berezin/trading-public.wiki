@@ -27,16 +27,16 @@ log(p(t)) - log(p(t-1)) = log(p(t)/p(t-1))
 
 So, to make our live simpler, we just use `d(t)`.
 
-Since the market obviously moves with high degree of randomness, it is reasonable to model `d(t)` as a series of _random variables_. Further, to make things simple, we assume that all these variables for each stock have exactly the same probability distribution. Furthermore, although the price is technically discrete, for convenience we assume it's continuous, and therefore, its distribution is characterized by a p.d.f. `f(x)`, where `x` is the value of `d(t)`.
+Since the market obviously moves with high degree of randomness, it is reasonable to model `d(t)` as a series of _random variables_ `D(t)`. Further, to make things simple, we assume that all these variables for each stock have exactly the same probability distribution. Furthermore, although the price is technically discrete, for convenience we assume it's continuous, and therefore, its distribution is characterized by a p.d.f. `f(x)`.
 
 As a side note, `f(x)` for most of the stocks traded on the major US exchanges is very closely approximated by the Student T distribution with the parameter `a=3`. That is:
 ```
-f(y) = C * (1 - y^2 / a)^(-(a+1)/2)
+f(y) = C * (1 + y^2 / a)^(-(a+1)/2)
 ```
-where `C = 1 / (sqrt(a)*Beta(1/2, a/2))`, and `x = k*y+m` for some scaling constants.
+where `C = 1 / (sqrt(a)*Beta(1/2, a/2))`, and `x = k*y+m` to account for scaling and non-zero mean (since generally stocks tend to grow over long term). However, this fact is not particularly relevant to our discussion below, other than, perhaps, the fact that `f(y)` is a _fat tail_ distribution with the degree `a`. That is, the tails of the cumulative distribution function converge to 0 and 1 respectively as polynomials of degree `a`.
 
 ## Independent random variables
 
-
+By definition, a random variable `X` is _independent_ of `Y` if `f(x | y) = f(x)`. Given that `f(x | y) = f(x, y) / f(y)`, it follows that for independent variables, `f(x, y) = f(x) * f(y)`. 
 
 [To be continued...]
