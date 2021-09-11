@@ -37,6 +37,33 @@ where `C = 1 / (sqrt(a)*Beta(1/2, a/2))`, and `x = k*y+m` to account for scaling
 
 ## Independent random variables
 
-By definition, a random variable `X` is _independent_ of `Y` if `f(x | y) = f(x)`. Given that `f(x | y) = f(x, y) / f(y)`, it follows that for independent variables, `f(x, y) = f(x) * f(y)`. 
+By definition, a random variable `X` is _independent_ of `Y` if `f(x | y) = f(x)`. Therefore, it is sufficient to compare the two distributions in order to test whether two variables are independent.
+
+We can now consider random variables `X=D(t)` and `Y=D(t-k)` from the sequence `D` as defined above, and collect values of `d(t)` as _samples_ from the distribution of `D(t)`. Now, if we can compute `f(x|y)` and `f(x)` from the samples, and then meaningfully compare them for various values of `k>0`, we'll be able to tell if there is any useful information in the previous samples to predict the value of a future price move.
+
+Recall, that `f(x|y) = f(x, y) / f(y)`, where `f(y)` for a given value of `y` is just a normalizing constant, and the residual p.d.f. `f(x)` can be computed as an integral `\int f(x, y) dx`. Thus, it is sufficient to construct an approximation of `f(x, y)` from the available samples.
+
+## Sample Distributions
+
+To reduce the sample noise, we construct `f(x, y)` as a 2D histogram of values `(dt(t), dt(t-k))`. The integral then becomes a normalized sum over the corresponding buckets, where `dx` is the width of the bucket (for linear buckets, `dx = (x_max - x_min) / N`), where `N` is the number of buckets in each dimension.
+
+Furthermore, we normalize the volatility of the distribution of `D(t)` to be 1.0. Specifically, we compute `MAD(D)` (mean absolute deviation): 
+```
+MAD(samples) = sum(|s - mean| for s in samples) / #samples
+```
+
+In particular, this allows us to merge the samples from many different stocks with possibly different volatility. Ideally, we should also normalize `D(t)` to `mean==0.0`, but in practice the mean is already very small even for daily samples. (E.g. for a stock that doubles each year, its daily average growth is `2^(1/250) = 1.0028` - as there are about 250 trading days in a year, making its `E(D(t)) =~ 0.0028`.)
+
+In our specific experiment, we used two samples:
+- "Daily" set: 20 years (2000 - 2020) worth of daily closing prices from all the stocks traded on major US exchanges: NASDAQ, NYSE and AMEX, including stocks that existed in the past but now delisted (so called "survivorship bias free" dataset), about 36M samples total
+- "Minutely" set: about 6 months (Jan - Jun 2020) worth of minutely prices from the same US exchanges, about 150M samples total.
+
+We then used `N=100` (so, the 2D histogram has 10K buckets) with a range of values for normalized `d(t)` `[-40..40]`. Recall, that this scale is in "MADs" (mean absolute deviations), which for the Gaussian would be 12% larger than the standard deviation. In other words, we are definitely seeing a lot of very large deviations from the mean in the data that shouldn't be possible if the distribution was Gaussian.
+
+We then construct 300 such histograms for the "daily" set for `k=[1..300]`, and 100 histograms for the "minutely" set for `k=1..100`. Thus, we are setting up the analysis for checking if there is any influence that many bars into the future.
+
+## Measure of "sameness"
+
+
 
 [To be continued...]
