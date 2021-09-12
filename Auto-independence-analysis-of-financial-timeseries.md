@@ -64,6 +64,59 @@ We then construct 300 such histograms for the "daily" set for `k=[1..300]`, and 
 
 ## Measure of "sameness"
 
+The exact histograms of `f(x|y)` and `f(x)` will have a lot of sample noise, especially towards the far ends, and therefore, it is likely counterproductive to apply the distance measure `Dist[f, g]=max(|f(x)-g(x)|)` often used for distributions in textbooks. However, we can look at the important characteristics of the distributions that can give us the idea for their difference, if any: the mean and the 25th and 75th quantiles. Specifically, we'll compute these values for `f(x|y)` as a function of `y`, and compare them with the corresponding values for `f(x)`.
 
+Here's how this plot looks for the "daily" dataset with various `k`:
 
-[To be continued...]
+k = 1:
+![auto_indep_means_daily_bb1_w1](https://user-images.githubusercontent.com/20734692/132973400-ec1f37d0-493a-47be-b7b0-cff0a0c11b39.png)
+
+k = 2:
+![auto_indep_means_daily_bb2_w1](https://user-images.githubusercontent.com/20734692/132973427-74db3b1a-247a-4463-b1b4-e1774f7ebab0.png)
+
+k = 3:
+![auto_indep_means_daily_bb3_w1](https://user-images.githubusercontent.com/20734692/132973436-104d75c3-ee6f-4351-b68a-713efc91952f.png)
+
+In other words, there is _some_ signal for very large moves (over 3-4 MADs) in the next day (the price tends to roll back slightly), and even a bit in the second day, but after 3 days all is forgotten. There is also a clear tendency for the volatility to grow after a large change, but also only for the next couple of days before settling back to normal.
+
+What about the minutely data?
+
+k = 1:
+![auto_indep_means_1min_bb1_w1](https://user-images.githubusercontent.com/20734692/132973564-0759127e-fe26-4c96-94c3-eead43dbdcf6.png)
+
+k = 2:
+![auto_indep_means_1min_bb2_w1](https://user-images.githubusercontent.com/20734692/132973582-b0f76dd9-8b97-4220-ad16-46c9593a8b70.png)
+
+k = 10:
+![auto_indep_means_1min_bb10_w1](https://user-images.githubusercontent.com/20734692/132973592-b156f6ce-5019-4b16-97f5-73cd4d9955c2.png)
+
+k = 20:
+![auto_indep_means_1min_bb20_w1](https://user-images.githubusercontent.com/20734692/132973597-a223894e-07a9-4081-be0e-3c76eb2e8cd6.png)
+
+Unlike the daily data, the "memory" of the large move only lasts for 1 minute in the mean, but is still there 20 minutes later in the volatility.
+
+In both "daily" and "minutely" datasets, there is a clear signal for the next bar, but only after a very large (and therefore, rare) price move, with a tendency to roll back towards its previous value. This somewhat validates the "breakout" trading strategy, when a trader waits for an unusually large move of the price and places a bet for the price to come back. In this case, we'd wait for, let's say, a 10-MAD breakout either in daily or on minutely series, and immediately place a bet for the next bar that the price will recoil, even if only slightly (for a 10-MAD breakout the average recoil is about 1 MAD in daily and 2 MADs in minutely).
+
+There is, however, a catch: these tendencies are averages over many thousands or even millions of samples, and it's not yet clear how well  they would hold with fewer transactions. Making a thousand transactions (not to mention millions) takes a very long time, especially in daily trading, and lots of money in transaction fees, which likely makes this strategy not practical.
+
+And for the bulk of the smaller moves (under 2 MADs, ~95% of all price moves), these doesn't seem to be any signal at all, at least not for the mean and the width of the distribution. Which also means that most other momentum-based strategies have little to no basis for working.
+
+## These 3 metrics can't imply the equality of the distributions...
+
+It may indeed be useful to apply a more thorough distance metric to the distributions, at least to the range where they both have enough samples for a statistically significant result. This would indeed show a better measure of (in)dependence, albeit without the useful insights that the above 3 metrics provide. I'll update this section if I implement it in the future.
+
+My hunch, however, is that the shape of the conditional distribution remains roughly the same as the residual one, and thus these metrics should be rather good indicators of "sameness" of the distributions. In any case, trading most often relies on the mean, since that's what ends up contributing to the equity curve across many transactions, and therefore, even if the distributions differ, the same mean often means there is no game.
+
+## But, maybe, we should look at several bars?
+
+It's true that we've only looked an a single bar affecting another single bar in the future. But what if any given bar indeed doesn't influence any other given bar most of the time, but it still influences the average price change over multiple bars in the future?
+
+Well, recall that what we're looking at are already averages across many thousands or even millions of samples. My admittedly hand-wavy argument is that, if a bar would influence a price move across multiple bars, but not at any specific bar in that sequence, it only means that the growth (or drop) is randomly spread out across these many bars. Which, in turn, means that averaging over many such sequences will yield a small but steady growth (or drop, respectively) for each such bar. Thus, looking at a single bar should be sufficient.
+
+## But, but... this is too simple. Maybe the patterns are more complex?
+
+Maybe, and that's why a better distance measure between `f(x|y)` and `f(x)` is in order. However, looking at the distributions directly suggests that they don't significantly change the shape other than increasing volatility. Hence, there is hardly any pattern other than just that - increased volatility after a large move.
+
+## Conclusions
+
+[To be continued]
