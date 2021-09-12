@@ -101,22 +101,34 @@ There is, however, a catch: these tendencies are averages over many thousands or
 
 And for the bulk of the smaller moves (under 2 MADs, ~95% of all price moves), these doesn't seem to be any signal at all, at least not for the mean and the width of the distribution. Which also means that most other momentum-based strategies have little to no basis for working.
 
-## These 3 metrics can't imply the equality of the distributions...
+## Possible shortcomings of the approach
+
+### These 3 metrics can't imply the equality of the distributions...
 
 It may indeed be useful to apply a more thorough distance metric to the distributions, at least to the range where they both have enough samples for a statistically significant result. This would indeed show a better measure of (in)dependence, albeit without the useful insights that the above 3 metrics provide. I'll update this section if I implement it in the future.
 
 My hunch, however, is that the shape of the conditional distribution remains roughly the same as the residual one, and thus these metrics should be rather good indicators of "sameness" of the distributions. In any case, trading most often relies on the mean, since that's what ends up contributing to the equity curve across many transactions, and therefore, even if the distributions differ, the same mean often means there is no game.
 
-## But, maybe, we should look at several bars?
+### But, maybe, we should look at several affected bars?
 
 It's true that we've only looked an a single bar affecting another single bar in the future. But what if any given bar indeed doesn't influence any other given bar most of the time, but it still influences the average price change over multiple bars in the future?
 
 Well, recall that what we're looking at are already averages across many thousands or even millions of samples. My admittedly hand-wavy argument is that, if a bar would influence a price move across multiple bars, but not at any specific bar in that sequence, it only means that the growth (or drop) is randomly spread out across these many bars. Which, in turn, means that averaging over many such sequences will yield a small but steady growth (or drop, respectively) for each such bar. Thus, looking at a single bar should be sufficient.
 
-## But, but... this is too simple. Maybe the patterns are more complex?
+### OK, but maybe it's several bars affecting future bars then?
+
+If we are talking about several past bars affecting several future bars, we are really talking about single bars of larger time scale, e.g. weekly or monthly bars. It also implies that the stocks have some "natural" frequency or time scale at which something repeats, but in between there is mostly noise. This is why I looked at two vastly different time scales - daily and minutely, just to discover that they look essentially identical, somewhat affecting the very next bar and not much else (besides the volatility). This suggests that other time scales are not likely to look materially different.
+
+### But, but... this is too simple. Maybe the patterns are more complex?
 
 Maybe, and that's why a better distance measure between `f(x|y)` and `f(x)` is in order. However, looking at the distributions directly suggests that they don't significantly change the shape other than increasing volatility. Hence, there is hardly any pattern other than just that - increased volatility after a large move.
 
+Given that (useless) volatility affect persists longer than the (useful) mean, we may consider re-normalizing `f(x|y)` to 1-MAD width before comparing to `f(x)`, so we can catch any material changes in the shape. It's an idea for the future.
+
+### So, there is no hope for a generic strategy. But each stock may still have its own patterns.
+
+Possibly. However, each individual stock doesn't have enough data, especially daily, to confirm those patterns in any statistically significant way. This is where the _fat tails_ come in: such distributions often require a lot more samples to show convergence compared to e.g. Gaussian. Also consider that companies change year to year (or they wouldn't grow), so whatever patterns the stock might have had last year might not apply tomorrow.
+
 ## Conclusions
 
-[To be continued]
+While there is a tiny bit of predictive information in the historical prices, the brokers and their lawyers are mostly right - history tells us essentially diddly squat about future performance.
