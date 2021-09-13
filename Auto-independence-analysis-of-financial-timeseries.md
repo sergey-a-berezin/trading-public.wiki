@@ -115,25 +115,37 @@ It may indeed be useful to apply a more thorough distance metric to the distribu
 
 My hunch, however, is that the shape of the conditional distribution remains roughly the same as the residual one, and thus these metrics should be rather good indicators of "sameness" of the distributions. In any case, trading most often relies on the mean, since that's what ends up contributing to the equity curve across many transactions, and therefore, even if the distributions differ, the same mean often means there is no game.
 
+### The histogram is too coarse near zero. Maybe we just can't resolve something interesting there?
+
+This is indeed a valid point, and I'm in the process of updating the histogram with exponentially growing buckets to improve the resolution near zero, where the bulk of the action happens. I wouldn't hold my breath though, since the mean will very likely stay close to zero even with higher resolution, implying no useful information for personal enrichment.
+
 ### But, maybe, we should look at several affected bars?
 
-It's true that we've only looked an a single bar affecting another single bar in the future. But what if any given bar indeed doesn't influence any other given bar most of the time, but it still influences the average price change over multiple bars in the future?
+It's true that we've only looked at a single bar affecting another single bar in the future. Can it happen that any given bar indeed doesn't influence any other given bar most of the time, but it still influences the average price change over multiple bars in the future?
 
 Well, recall that what we're looking at are already averages across many thousands or even millions of samples. My admittedly hand-wavy argument is that, if a bar would influence a price move across multiple bars, but not at any specific bar in that sequence, it only means that the growth (or drop) is randomly spread out across these many bars. Which, in turn, means that averaging over many such sequences will yield a small but steady growth (or drop, respectively) for each such bar. Thus, looking at a single bar should be sufficient.
 
 ### OK, but maybe it's several bars affecting future bars then?
 
-If we are talking about several past bars affecting several future bars, we are really talking about single bars of larger time scale, e.g. weekly or monthly bars. It also implies that the stocks have some "natural" frequency or time scale at which something repeats, but in between there is mostly noise. This is why I looked at two vastly different time scales - daily and minutely, just to discover that they look essentially identical, somewhat affecting the very next bar and not much else (besides the volatility). This suggests that other time scales are not likely to look materially different.
+If we are talking about several past bars affecting several future bars, we are really talking about single bars at larger time scales, e.g. weekly or monthly bars. It also implies that the stocks have some "natural" frequency or time scale at which something repeats, but in between there is mostly noise. This is why I looked at two vastly different time scales - daily and minutely, just to discover that they look essentially identical, somewhat affecting the very next bar and not much else (besides the volatility). This suggests that other time scales are not likely to look materially different.
+
+In fact, in my other experiments with long term investments I've used quarterly bars (3 months long), and the result is mostly the same - no useful predictive power. And one would think that at these scales we should be able to tell truly successful businesses from flops. But alas, no - even a really good multi-year growth track still has no predictive power for the next year...
 
 ### But, but... this is too simple. Maybe the patterns are more complex?
 
 Maybe, and that's why a better distance measure between `f(x|y)` and `f(x)` is in order. However, looking at the distributions directly suggests that they don't significantly change the shape other than increasing volatility. Hence, there is hardly any pattern other than just that - increased volatility after a large move.
 
-Given that (useless) volatility affect persists longer than the (useful) mean, we may consider re-normalizing `f(x|y)` to 1-MAD width before comparing to `f(x)`, so we can catch any material changes in the shape. It's an idea for the future.
+Given that (useless) volatility increase persists longer than the (useful) change in the mean, we may consider re-normalizing `f(x|y)` to 1-MAD width before comparing to `f(x)`, so we can catch any material changes in the shape. It's an idea for the future.
 
-### So, there is no hope for a generic strategy. But each stock may still have its own patterns.
+As to more complex patterns spanning multiple bars (like support / resistance, divergent peaks, "head and shoulders", etc.) - I'd be very surprised to see them in the stocks. Part of the reason is the same as with multiple bars above: such patterns should average out into _some_ dependency. In particular, into some dependency across multiple bars (which we don't observe). And another part is that there is simply no good reason for such patterns to sustain themselves. Chances are, lots of smart people with ML models and lots of (institutional) cash are probably catching hints of such patterns that occasionally emerge and trading them out of existence.
 
-Possibly. However, each individual stock doesn't have enough data, especially daily, to confirm those patterns in any statistically significant way. This is where the _fat tails_ come in: such distributions often require a lot more samples to show convergence compared to e.g. Gaussian. Also consider that companies change year to year (or they wouldn't grow), so whatever patterns the stock might have had last year might not apply tomorrow.
+### So, there is no hope for a generic strategy. But maybe each stock may still have its own patterns?
+
+Possibly. However, each individual stock doesn't have enough data, especially daily, to confirm those patterns in any statistically significant way. As we've seen above, one needs around 1000 samples to reduce the noise is the mean to acceptable levels, which is about 4 years of daily data, assuming that the pattern happens every day. But successful companies tend to evolve faster than that (or they wouldn't grow), and by the time a pattern emerges in the historical data, it might already be gone from the future trades.
+
+Similarly, minutely data contain only 450 samples in a day, and at this frequency each day often looks very different from the next.
+
+This is one of the problems with the _fat tail distributions_: they require a lot more samples to show convergence compared to e.g. Gaussian, and the available sample size is often insufficient.
 
 ## Conclusions
 
