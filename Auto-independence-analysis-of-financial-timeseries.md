@@ -77,6 +77,9 @@ k = 2:
 k = 3:
 ![auto_indep_means_daily_bb3_w1](https://user-images.githubusercontent.com/20734692/132973436-104d75c3-ee6f-4351-b68a-713efc91952f.png)
 
+The number of samples for `f(x|y)` histogram at each quantized value `y`:
+![auto_indep_samples_daily_bb1_w1](https://user-images.githubusercontent.com/20734692/133011122-d89e014e-4330-4673-9a8a-25aeda058915.png)
+
 In other words, there is _some_ signal for very large moves (over 3-4 MADs) in the next day (the price tends to roll back slightly), and even a bit in the second day, but after 3 days all is forgotten. There is also a clear tendency for the volatility to grow after a large change, but also only for the next couple of days before settling back to normal.
 
 What about the minutely data?
@@ -93,13 +96,16 @@ k = 10:
 k = 20:
 ![auto_indep_means_1min_bb20_w1](https://user-images.githubusercontent.com/20734692/132973597-a223894e-07a9-4081-be0e-3c76eb2e8cd6.png)
 
+The corresponding sample size for `f(x|y)` at each `y`:
+![auto_indep_samples_1min_bb1_w1](https://user-images.githubusercontent.com/20734692/133011133-9d0c66e5-c692-4886-b10a-d3b495e39d24.png)
+
 Unlike the daily data, the "memory" of the large move only lasts for 1 minute in the mean, but is still there 20 minutes later in the volatility.
 
 In both "daily" and "minutely" datasets, there is a clear signal for the next bar, but only after a very large (and therefore, rare) price move, with a tendency to roll back towards its previous value. This somewhat validates the "breakout" trading strategy, when a trader waits for an unusually large move of the price and places a bet for the price to come back. In this case, we'd wait for, let's say, a 10-MAD breakout either in daily or on minutely series, and immediately place a bet for the next bar that the price will recoil, even if only slightly (for a 10-MAD breakout the average recoil is about 1 MAD in daily and 2 MADs in minutely).
 
-There is, however, a catch: these tendencies are averages over many thousands or even millions of samples, and it's not yet clear how well  they would hold with fewer transactions. Making a thousand transactions (not to mention millions) takes a very long time, especially in daily trading, and lots of money in transaction fees, which likely makes this strategy not practical.
+There is, however, a catch: these tendencies are averages over thousands of samples. In fact, the mean in both datasets begin to deteriorate below 1000 samples (corresponding to 10 MADs in daily and 15 MADs in minutely graphs). Making a thousand transactions takes a very long time, especially in daily trading, and lots of money in transaction fees, which likely makes this strategy not practical.
 
-And for the bulk of the smaller moves (under 2 MADs, ~95% of all price moves), these doesn't seem to be any signal at all, at least not for the mean and the width of the distribution. Which also means that most other momentum-based strategies have little to no basis for working.
+And for the bulk of the smaller moves (under 2 MADs, ~95% of all price moves), there doesn't seem to be any signal at all, at least not for the mean and the width of the distribution. Which also means that most other momentum-based strategies have little to no basis for working.
 
 ## Possible shortcomings of the approach
 
