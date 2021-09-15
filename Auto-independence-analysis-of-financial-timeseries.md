@@ -29,11 +29,11 @@ So, to make our live simpler, we just use `d(t)`.
 
 Since the market obviously moves with high degree of randomness, it is reasonable to model `d(t)` as a series of _random variables_ `D(t)`. Further, to make things simple, we assume that all these variables for each stock have exactly the same probability distribution. Furthermore, although the price is technically discrete, for convenience we assume it's continuous, and therefore, its distribution is characterized by a p.d.f. `f(x)`.
 
-As a side note, `f(x)` for most of the stocks traded on the major US exchanges is very closely approximated by the Student T distribution with the parameter `a=3`. That is:
+As a side note, `f(x)` for most of the stocks traded on the major US exchanges is very closely approximated by the Student T distribution with the parameter `a=3` (this fact, its derivation and the consequences that follow deserve a separate post, TBD). That is:
 ```
 f(y) = C * (1 + y^2 / a)^(-(a+1)/2)
 ```
-where `C = 1 / (sqrt(a)*Beta(1/2, a/2))`, and `x = k*y+m` to account for scaling and non-zero mean (since generally stocks tend to grow over long term). However, this fact is not particularly relevant to our discussion below, other than, perhaps, the fact that `f(y)` is a _fat tail_ distribution with the degree `a`. That is, the tails of the cumulative distribution function converge to 0 and 1 respectively as polynomials of degree `a`.
+where `C = 1 / (sqrt(a)*Beta(1/2, a/2))`, and `x = k*y+m` to account for scaling and non-zero mean (since generally stocks tend to grow over long term). However, this fact is not particularly relevant to our discussion below, other than, perhaps, the fact that `f(y)` is a _fat tail_ distribution with the degree `a`. That is, the tails of the cumulative distribution function converge to 0 and 1 respectively as polynomials of degree `a`. In particular, this implies that very large (much larger than, say, 10-MAD) moves are relatively common, as we shall soon see, whereas their probability would be prohibitively low for a Gaussian distribution.
 
 ## Independent random variables
 
@@ -47,12 +47,12 @@ Recall, that `f(x|y) = f(x, y) / f(y)`, where `f(y)` for a given value of `y` is
 
 To reduce the sample noise, we construct `f(x, y)` as a 2D histogram of values `(dt(t), dt(t-k))`. The integral then becomes a normalized sum over the corresponding buckets, where `dx` is the width of the bucket (for linear buckets, `dx = (x_max - x_min) / N`), where `N` is the number of buckets in each dimension.
 
-Furthermore, we normalize the volatility of the distribution of `D(t)` to be 1.0. Specifically, we compute `MAD(D)` (mean absolute deviation): 
+Furthermore, we normalize the mean of `D(t)` to be zero and the volatility to be 1.0. Volatility here is defined as `MAD(D)` (mean absolute deviation): 
 ```
 MAD(samples) = sum(|s - mean| for s in samples) / #samples
 ```
 
-In particular, this allows us to merge the samples from many different stocks with possibly different volatility. Ideally, we should also normalize `D(t)` to `mean==0.0`, but in practice the mean is already very small even for daily samples. (E.g. for a stock that doubles each year, its daily average growth is `2^(1/250) = 1.0028` - as there are about 250 trading days in a year, making its `E(D(t)) =~ 0.0028`.)
+In particular, this allows us to merge the samples from many different stocks with possibly different means and volatility.
 
 In our specific experiment, we used two samples:
 - "Daily" set: 20 years (2000 - 2020) worth of daily closing prices from all the stocks traded on major US exchanges: NASDAQ, NYSE and AMEX, including stocks that existed in the past but now delisted (so called "survivorship bias free" dataset), about 36M samples total
@@ -64,7 +64,7 @@ We then construct 300 such histograms for the "daily" set for `k=[1..300]`, and 
 
 ## Measure of "sameness"
 
-The exact histograms of `f(x|y)` and `f(x)` will have a lot of sample noise, especially towards the far ends, and therefore, it is likely counterproductive to apply the distance measure `Dist[f, g]=max(|f(x)-g(x)|)` often used for distributions in textbooks. However, we can look at the important characteristics of the distributions that can give us the idea for their difference, if any: the mean and the 25th and 75th quantiles. Specifically, we'll compute these values for `f(x|y)` as a function of `y`, and compare them with the corresponding values for `f(x)`.
+The exact histograms of `f(x|y)` and `f(x)` will have a lot of sample noise, especially towards the far ends, and therefore, it is likely counterproductive to apply the more sensitive distance measure `Dist[f, g]=max(|f(x)-g(x)|)`. However, we can look at the important characteristics of the distributions that can give us the idea for their difference, if any: the mean and the 25th and 75th quantiles. Specifically, we'll compute these values for `f(x|y)` as a function of `y`, and compare them with the corresponding values for `f(x)`.
 
 Here's how this plot looks for the "daily" dataset with various `k`:
 
